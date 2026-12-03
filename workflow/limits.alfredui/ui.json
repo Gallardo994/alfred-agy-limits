@@ -1,0 +1,564 @@
+{
+  "bundleid": "local.igor.antigravity-limits",
+  "log": {
+    "level": "warning",
+    "internal": true
+  },
+  "colours": {
+    "cardBg": "#80808018",
+    "cardBorder": "#80808030",
+    "trackBg": "#80808030"
+  },
+  "variablesconfig": {
+    "agy_bin": {
+      "src": "variable",
+      "default": "~/.local/bin/agy",
+      "scriptenv": true
+    },
+    "cache_ttl": {
+      "src": "variable",
+      "default": "180",
+      "scriptenv": true
+    },
+    "alfred_workflow_cache": {
+      "src": "variable",
+      "default": "",
+      "scriptenv": true
+    },
+    "copy_summary": {
+      "default": "Antigravity Limits: loading..."
+    }
+  },
+  "window": {
+    "title": "Antigravity Limits",
+    "padding": 16,
+    "blur": true,
+    "appearance": "automatic",
+    "root": {
+      "type": "view",
+      "id": "rootView",
+      "layout": "inline",
+      "direction": "vertical",
+      "spacing": 12,
+      "focusable": true,
+      "focus": true,
+      "events": [
+        {
+          "triggers": "preload",
+          "action": {
+            "type": "script",
+            "src": "./scripts/agy_ui.py",
+            "args": [
+              "cached"
+            ],
+            "async": false
+          }
+        },
+        {
+          "triggers": "launched",
+          "action": {
+            "type": "script",
+            "src": "./scripts/agy_ui.py",
+            "args": [
+              "auto"
+            ],
+            "async": true
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": "view",
+          "id": "headerRow",
+          "layout": "border",
+          "spacing": 8,
+          "components": [
+            {
+              "type": "view",
+              "id": "headerLeft",
+              "layout": "inline",
+              "direction": "horizontal",
+              "spacing": 8,
+              "constraints": {
+                "region": "left"
+              },
+              "components": [
+                {
+                  "type": "imageview",
+                  "id": "headerIcon",
+                  "image": {
+                    "type": "file",
+                    "src": "resources/icon.png",
+                    "size": {
+                      "width": 22,
+                      "height": 22
+                    }
+                  },
+                  "resize": "fit",
+                  "constraints": {
+                    "position": "centre"
+                  }
+                },
+                {
+                  "type": "label",
+                  "id": "headerTitle",
+                  "text": "Antigravity Limits",
+                  "font": {
+                    "size": "large",
+                    "weight": "semibold"
+                  },
+                  "constraints": {
+                    "position": "centre"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "view",
+              "id": "headerRight",
+              "layout": "inline",
+              "direction": "horizontal",
+              "spacing": 8,
+              "constraints": {
+                "region": "right"
+              },
+              "components": [
+                {
+                  "type": "label",
+                  "id": "creditsLabel",
+                  "text": "Credits: —",
+                  "colour": "secondaryLabelColor",
+                  "font": {
+                    "size": "small",
+                    "monospaced": "digits",
+                    "weight": "medium"
+                  },
+                  "constraints": {
+                    "position": "centre"
+                  }
+                },
+                {
+                  "type": "button",
+                  "id": "copyBtn",
+                  "text": "Copy",
+                  "shortcut": "⌘C",
+                  "constraints": {
+                    "position": "centre"
+                  },
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "json",
+                        "src": {
+                          "copy": {
+                            "type": "text",
+                            "src": "{var:copy_summary}"
+                          },
+                          "update": {
+                            "relayout": true,
+                            "ids": {
+                              "statusLabel": {
+                                "text": "Copied summary to clipboard",
+                                "colour": "systemGreenColor"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "button",
+                  "id": "refreshBtn",
+                  "text": "Refresh",
+                  "shortcut": "⌘R",
+                  "constraints": {
+                    "position": "centre"
+                  },
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": [
+                        {
+                          "type": "json",
+                          "src": {
+                            "update": {
+                              "relayout": true,
+                              "ids": {
+                                "statusLabel": {
+                                  "text": "Refreshing from agy…",
+                                  "colour": "secondaryLabelColor"
+                                },
+                                "refreshBtn": {
+                                  "enabled": false
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "script",
+                          "src": "./scripts/agy_ui.py",
+                          "args": [
+                            "refresh"
+                          ],
+                          "async": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "view",
+          "id": "cardGemini",
+          "layout": "inline",
+          "direction": "vertical",
+          "padding": 12,
+          "spacing": 10,
+          "background": "cardBg",
+          "cornerradius": 10,
+          "border": {
+            "width": 1,
+            "colour": "cardBorder"
+          },
+          "components": [
+            {
+              "type": "view",
+              "layout": "border",
+              "spacing": 8,
+              "components": [
+                {
+                  "type": "label",
+                  "id": "geminiTitle",
+                  "text": "Gemini Models",
+                  "font": {
+                    "size": "medium",
+                    "weight": "semibold"
+                  },
+                  "constraints": {
+                    "region": "left"
+                  }
+                },
+                {
+                  "type": "label",
+                  "id": "geminiHint",
+                  "text": "Gemini 4 · Orchestrator · Flash",
+                  "colour": "secondaryLabelColor",
+                  "font": {
+                    "size": "extrasmall"
+                  },
+                  "textalign": "right",
+                  "constraints": {
+                    "region": "right",
+                    "position": "right"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "view",
+              "layout": "inline",
+              "direction": "vertical",
+              "spacing": 4,
+              "components": [
+                {
+                  "type": "view",
+                  "layout": "border",
+                  "spacing": 8,
+                  "components": [
+                    {
+                      "type": "label",
+                      "id": "gemini5hName",
+                      "text": "5-Hour Limit",
+                      "font": {
+                        "size": "small",
+                        "weight": "medium"
+                      },
+                      "constraints": {
+                        "region": "left"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "id": "gemini5hMeta",
+                      "text": "—",
+                      "colour": "secondaryLabelColor",
+                      "font": {
+                        "size": "small",
+                        "monospaced": "digits"
+                      },
+                      "textalign": "right",
+                      "constraints": {
+                        "region": "right"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "progress",
+                  "id": "gemini5hBar",
+                  "style": "linear",
+                  "thickness": 8,
+                  "progress": 0.0,
+                  "colour": "systemGreenColor",
+                  "background": "trackBg"
+                }
+              ]
+            },
+            {
+              "type": "view",
+              "layout": "inline",
+              "direction": "vertical",
+              "spacing": 4,
+              "components": [
+                {
+                  "type": "view",
+                  "layout": "border",
+                  "spacing": 8,
+                  "components": [
+                    {
+                      "type": "label",
+                      "id": "geminiWeeklyName",
+                      "text": "Weekly Limit",
+                      "font": {
+                        "size": "small",
+                        "weight": "medium"
+                      },
+                      "constraints": {
+                        "region": "left"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "id": "geminiWeeklyMeta",
+                      "text": "—",
+                      "colour": "secondaryLabelColor",
+                      "font": {
+                        "size": "small",
+                        "monospaced": "digits"
+                      },
+                      "textalign": "right",
+                      "constraints": {
+                        "region": "right"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "progress",
+                  "id": "geminiWeeklyBar",
+                  "style": "linear",
+                  "thickness": 8,
+                  "progress": 0.0,
+                  "colour": "systemGreenColor",
+                  "background": "trackBg"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "view",
+          "id": "card3p",
+          "layout": "inline",
+          "direction": "vertical",
+          "padding": 12,
+          "spacing": 10,
+          "background": "cardBg",
+          "cornerradius": 10,
+          "border": {
+            "width": 1,
+            "colour": "cardBorder"
+          },
+          "components": [
+            {
+              "type": "view",
+              "layout": "border",
+              "spacing": 8,
+              "components": [
+                {
+                  "type": "label",
+                  "id": "tpTitle",
+                  "text": "Claude & GPT Models",
+                  "font": {
+                    "size": "medium",
+                    "weight": "semibold"
+                  },
+                  "constraints": {
+                    "region": "left"
+                  }
+                },
+                {
+                  "type": "label",
+                  "id": "tpHint",
+                  "text": "Claude Opus / Sonnet · GPT-OSS",
+                  "colour": "secondaryLabelColor",
+                  "font": {
+                    "size": "extrasmall"
+                  },
+                  "textalign": "right",
+                  "constraints": {
+                    "region": "right",
+                    "position": "right"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "view",
+              "layout": "inline",
+              "direction": "vertical",
+              "spacing": 4,
+              "components": [
+                {
+                  "type": "view",
+                  "layout": "border",
+                  "spacing": 8,
+                  "components": [
+                    {
+                      "type": "label",
+                      "id": "tp5hName",
+                      "text": "5-Hour Limit",
+                      "font": {
+                        "size": "small",
+                        "weight": "medium"
+                      },
+                      "constraints": {
+                        "region": "left"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "id": "tp5hMeta",
+                      "text": "—",
+                      "colour": "secondaryLabelColor",
+                      "font": {
+                        "size": "small",
+                        "monospaced": "digits"
+                      },
+                      "textalign": "right",
+                      "constraints": {
+                        "region": "right"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "progress",
+                  "id": "tp5hBar",
+                  "style": "linear",
+                  "thickness": 8,
+                  "progress": 0.0,
+                  "colour": "systemGreenColor",
+                  "background": "trackBg"
+                }
+              ]
+            },
+            {
+              "type": "view",
+              "layout": "inline",
+              "direction": "vertical",
+              "spacing": 4,
+              "components": [
+                {
+                  "type": "view",
+                  "layout": "border",
+                  "spacing": 8,
+                  "components": [
+                    {
+                      "type": "label",
+                      "id": "tpWeeklyName",
+                      "text": "Weekly Limit",
+                      "font": {
+                        "size": "small",
+                        "weight": "medium"
+                      },
+                      "constraints": {
+                        "region": "left"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "id": "tpWeeklyMeta",
+                      "text": "—",
+                      "colour": "secondaryLabelColor",
+                      "font": {
+                        "size": "small",
+                        "monospaced": "digits"
+                      },
+                      "textalign": "right",
+                      "constraints": {
+                        "region": "right"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "progress",
+                  "id": "tpWeeklyBar",
+                  "style": "linear",
+                  "thickness": 8,
+                  "progress": 0.0,
+                  "colour": "systemGreenColor",
+                  "background": "trackBg"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "label",
+          "id": "extraLabel",
+          "text": "",
+          "hidden": true,
+          "linebreak": "wordwrap",
+          "colour": "secondaryLabelColor",
+          "font": {
+            "size": "small",
+            "monospaced": "digits"
+          }
+        },
+        {
+          "type": "view",
+          "id": "footerRow",
+          "layout": "border",
+          "spacing": 8,
+          "components": [
+            {
+              "type": "label",
+              "id": "statusLabel",
+              "text": "Loading…",
+              "colour": "secondaryLabelColor",
+              "font": {
+                "size": "extrasmall"
+              },
+              "linebreak": "truncatetail",
+              "constraints": {
+                "region": "left"
+              }
+            },
+            {
+              "type": "label",
+              "id": "hintLabel",
+              "text": "⌘R Refresh · ⌘C Copy · Esc Close",
+              "colour": "tertiaryLabelColor",
+              "font": {
+                "size": "extrasmall"
+              },
+              "textalign": "right",
+              "constraints": {
+                "region": "right"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

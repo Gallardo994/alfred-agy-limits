@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>bundleid</key>
+	<string>local.igor.antigravity-limits</string>
+	<key>connections</key>
+	<dict>
+		<key>5E3AD7A8-B334-4EFB-BB81-B13F734EF892</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>2E3055AD-B06C-4547-85AA-F53166EDFA2F</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>932235EE-ABEA-4527-B93B-57B040A4B549</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>2E3055AD-B06C-4547-85AA-F53166EDFA2F</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+	</dict>
+	<key>createdby</key>
+	<string>Gallardo994</string>
+	<key>description</key>
+	<string>Show Antigravity (agy) model quotas and AI credits in Alfred UI</string>
+	<key>disabled</key>
+	<false/>
+	<key>name</key>
+	<string>Antigravity Limits</string>
+	<key>objects</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>2</integer>
+				<key>keyword</key>
+				<string>usage</string>
+				<key>subtext</key>
+				<string>Show Antigravity (agy) model quotas &amp; AI credits</string>
+				<key>text</key>
+				<string>Antigravity Usage</string>
+				<key>withspace</key>
+				<false/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>uid</key>
+			<string>5E3AD7A8-B334-4EFB-BB81-B13F734EF892</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>2</integer>
+				<key>keyword</key>
+				<string>limits</string>
+				<key>subtext</key>
+				<string>Show Antigravity (agy) model quotas &amp; AI credits</string>
+				<key>text</key>
+				<string>Antigravity Limits</string>
+				<key>withspace</key>
+				<false/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>uid</key>
+			<string>932235EE-ABEA-4527-B93B-57B040A4B549</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>launchmode</key>
+				<integer>0</integer>
+				<key>path</key>
+				<string>limits.alfredui</string>
+				<key>stackview</key>
+				<false/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.userinterface.alfredui</string>
+			<key>uid</key>
+			<string>2E3055AD-B06C-4547-85AA-F53166EDFA2F</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>readme</key>
+	<string>Displays Antigravity (agy) model quotas and AI credits in Alfred 6's native Alfred UI.
+
+Usage:
+- Run `usage` or `limits` in Alfred.
+- Press ⌘R to force a live refresh from `agy`.
+- Press ⌘C to copy a plain-text summary to the clipboard.
+- Press Esc to close.
+
+Configuration (Configure Workflow):
+- `agy_bin`: Path to the `agy` CLI binary (default: ~/.local/bin/agy).
+- `cache_ttl`: Auto-refresh interval in seconds when opening the UI (0 = always refresh).</string>
+	<key>uidata</key>
+	<dict>
+		<key>2E3055AD-B06C-4547-85AA-F53166EDFA2F</key>
+		<dict>
+			<key>xpos</key>
+			<real>400</real>
+			<key>ypos</key>
+			<real>190</real>
+		</dict>
+		<key>5E3AD7A8-B334-4EFB-BB81-B13F734EF892</key>
+		<dict>
+			<key>xpos</key>
+			<real>100</real>
+			<key>ypos</key>
+			<real>120</real>
+		</dict>
+		<key>932235EE-ABEA-4527-B93B-57B040A4B549</key>
+		<dict>
+			<key>xpos</key>
+			<real>100</real>
+			<key>ypos</key>
+			<real>260</real>
+		</dict>
+	</dict>
+	<key>userconfigurationconfig</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>~/.local/bin/agy</string>
+				<key>placeholder</key>
+				<string>~/.local/bin/agy</string>
+				<key>required</key>
+				<false/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Path to the agy binary</string>
+			<key>label</key>
+			<string>Antigravity CLI Path</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>agy_bin</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>180</string>
+				<key>placeholder</key>
+				<string>180</string>
+				<key>required</key>
+				<false/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Auto-refresh interval when opening the UI (0 = always refresh)</string>
+			<key>label</key>
+			<string>Cache TTL (seconds)</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>cache_ttl</string>
+		</dict>
+	</array>
+	<key>version</key>
+	<string>1.1.0</string>
+	<key>webaddress</key>
+	<string>https://github.com/Gallardo994/alfred-agy-limits</string>
+</dict>
+</plist>
