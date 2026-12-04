@@ -10,7 +10,7 @@ An **Alfred 6** native Alfred UI (`.alfredui`) workflow that displays your **Goo
 - **Native Alfred 6 UI** — renders quota cards with colour-coded linear progress bars (green / orange / red) directly inside Alfred's window (`blur` + automatic light/dark appearance).
 - **Clean CLI quota checks** — fetches 5-hour and weekly quota pools via `agy usage --json` (introduced in `agy 1.5.22`, no conversation started) and remaining AI credits via `agy --print /credits --output-format json` in parallel.
 - **Instant cached load + background refresh** — shows the last cached snapshot immediately on open (`preload`), then refreshes asynchronously when the cache TTL expires (`launched`) under a single-flight file lock.
-- **Reset countdowns & timestamps** — displays remaining percentage, relative countdown (`resets in 2h 42m`), and local reset time for every quota bucket.
+- **Reset countdowns & timestamps** — displays used percentage (`0–100%`), relative countdown (`resets in 2h 42m`), and local reset time for every quota bucket.
 - **Keyboard-first controls** — `⌘R` to force a live refresh, `⌘C` to copy a plain-text summary to the clipboard, `Esc` to close.
 
 ## Requirements

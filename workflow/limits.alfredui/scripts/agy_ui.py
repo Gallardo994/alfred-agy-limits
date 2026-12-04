@@ -212,13 +212,13 @@ def clamp_fraction(value: Any) -> float:
     return max(0.0, min(1.0, num))
 
 
-def progress_colour(fraction: float) -> str:
-    """Map remaining fraction to semantic macOS colour constant."""
-    if fraction >= 0.50:
-        return "systemGreenColor"
-    if fraction >= 0.20:
+def progress_colour(used_fraction: float) -> str:
+    """Map used fraction to semantic macOS colour constant."""
+    if used_fraction >= 0.80:
+        return "systemRedColor"
+    if used_fraction >= 0.50:
         return "systemOrangeColor"
-    return "systemRedColor"
+    return "systemGreenColor"
 
 
 def parse_iso_utc(value: str) -> dt.datetime | None:
@@ -249,20 +249,34 @@ def format_relative_duration(seconds: float) -> str:
     return "<1m"
 
 
+def format_bucket_label(bucket: dict[str, Any], default_label: str = "Limit") -> str:
+    """Return a clean bucket display label independent of remaining/used phrasing."""
+    window = str(bucket.get("window", "")).lower()
+    if window == "5h":
+        return "5-Hour Limit"
+    if window == "weekly":
+        return "Weekly Limit"
+    raw = str(bucket.get("name") or "").strip()
+    if raw.lower().endswith(" remaining"):
+        raw = raw[: -len(" remaining")].strip()
+    return raw or str(bucket.get("window") or bucket.get("id") or default_label)
+
+
 def format_bucket_meta(bucket: dict[str, Any], now_utc: dt.datetime) -> tuple[float, int, str]:
-    """Return (clamped_fraction, rounded_pct, formatted_meta_text) for a quota bucket."""
-    frac = clamp_fraction(bucket.get("remaining_fraction"))
-    pct = round(frac * 100)
-    if frac >= 0.9999:
-        return frac, pct, f"{pct}% left · full"
+    """Return (used_fraction, rounded_used_pct, formatted_meta_text) for a quota bucket."""
+    remaining_frac = clamp_fraction(bucket.get("remaining_fraction"))
+    used_frac = clamp_fraction(1.0 - remaining_frac)
+    pct = round(used_frac * 100)
+    if used_frac <= 0.0001:
+        return used_frac, pct, f"{pct}% used"
 
     reset_dt = parse_iso_utc(bucket.get("reset_time", ""))
     if reset_dt is None:
-        return frac, pct, f"{pct}% left"
+        return used_frac, pct, f"{pct}% used"
 
     delta_secs = (reset_dt - now_utc).total_seconds()
     if delta_secs <= 0:
-        return frac, pct, f"{pct}% left · resetting soon"
+        return used_frac, pct, f"{pct}% used · resetting soon"
 
     rel = format_relative_duration(delta_secs)
     local_dt = reset_dt.astimezone()
@@ -271,7 +285,7 @@ def format_bucket_meta(bucket: dict[str, Any], now_utc: dt.datetime) -> tuple[fl
         when_str = local_dt.strftime("%b %-d, %H:%M")
     else:
         when_str = local_dt.strftime("%H:%M")
-    return frac, pct, f"{pct}% left · resets in {rel} ({when_str})"
+    return used_frac, pct, f"{pct}% used · resets in {rel} ({when_str})"
 
 
 def format_hint(description: str, fallback: str) -> str:
@@ -396,7 +410,7 @@ def build_copy_summary(snapshot: dict[str, Any], now_utc: dt.datetime) -> str:
             if not isinstance(bucket, dict):
                 continue
             _, _, meta = format_bucket_meta(bucket, now_utc)
-            bname = bucket.get("name") or bucket.get("window") or bucket.get("id") or "Limit"
+            bname = format_bucket_label(bucket)
             lines.append(f"  {bname}: {meta}")
 
     fetched_at = snapshot.get("fetched_at")
@@ -451,13 +465,11 @@ def build_ui_action(
                 ids[meta_id] = {"text": "—"}
                 ids[bar_id] = {"progress": 0.0, "colour": "systemGreenColor"}
                 continue
-            frac, _, meta = format_bucket_meta(bucket, now_utc)
-            label = "5-Hour Limit" if bucket.get("window") == "5h" else (
-                "Weekly Limit" if bucket.get("window") == "weekly" else str(bucket.get("name") or default_label)
-            )
+            used_frac, _, meta = format_bucket_meta(bucket, now_utc)
+            label = format_bucket_label(bucket, default_label)
             ids[name_id] = {"text": label}
             ids[meta_id] = {"text": meta}
-            ids[bar_id] = {"progress": frac, "colour": progress_colour(frac)}
+            ids[bar_id] = {"progress": used_frac, "colour": progress_colour(used_frac)}
 
         if extra_groups:
             extra_lines: list[str] = []
@@ -465,7 +477,7 @@ def build_ui_action(
                 gname = eg.get("name") or "Other Models"
                 for b in eg.get("buckets") or []:
                     _, _, meta = format_bucket_meta(b, now_utc)
-                    bname = b.get("name") or b.get("window") or "Limit"
+                    bname = format_bucket_label(b)
                     extra_lines.append(f"{gname} · {bname}: {meta}")
             if extra_lines:
                 ids["extraLabel"] = {"text": "\n".join(extra_lines), "hidden": False}
